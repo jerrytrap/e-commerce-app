@@ -18,6 +18,9 @@ public enum ErrorCode {
   PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 상품입니다."),
   OUT_OF_STOCK(HttpStatus.BAD_REQUEST, "재고가 부족합니다."),
 
+  // Category
+  CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 카테고리입니다."),
+
   // Cart
   CART_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "장바구니에 해당 상품이 없습니다."),
 
