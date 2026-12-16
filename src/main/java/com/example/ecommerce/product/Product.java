@@ -1,14 +1,18 @@
 package com.example.ecommerce.product;
 
+import com.example.ecommerce.category.Category;
 import com.example.ecommerce.common.BaseTimeEntity;
 import com.example.ecommerce.exception.BusinessException;
 import com.example.ecommerce.exception.ErrorCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -36,19 +40,25 @@ public class Product extends BaseTimeEntity {
   @Column(nullable = false)
   private int stock;
 
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "category_id", nullable = false)
+  private Category category;
+
   @Builder
-  public Product(String name, String description, int price, int stock) {
+  public Product(String name, String description, int price, int stock, Category category) {
     this.name = name;
     this.description = description;
     this.price = price;
     this.stock = stock;
+    this.category = category;
   }
 
-  public void update(String name, String description, int price, int stock) {
+  public void update(String name, String description, int price, int stock, Category category) {
     this.name = name;
     this.description = description;
     this.price = price;
     this.stock = stock;
+    this.category = category;
   }
 
   public void decreaseStock(int quantity) {
