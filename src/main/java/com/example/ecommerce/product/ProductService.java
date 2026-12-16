@@ -6,8 +6,9 @@ import com.example.ecommerce.exception.BusinessException;
 import com.example.ecommerce.exception.ErrorCode;
 import com.example.ecommerce.product.dto.ProductRequest;
 import com.example.ecommerce.product.dto.ProductResponse;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,8 +35,8 @@ public class ProductService {
     return ProductResponse.from(product);
   }
 
-  public List<ProductResponse> getProducts() {
-    return productRepository.findAll().stream().map(ProductResponse::from).toList();
+  public Page<ProductResponse> getProducts(Long categoryId, String keyword, Pageable pageable) {
+    return productRepository.search(categoryId, keyword, pageable).map(ProductResponse::from);
   }
 
   public ProductResponse getProduct(Long productId) {
