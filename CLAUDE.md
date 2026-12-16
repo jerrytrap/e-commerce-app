@@ -1,0 +1,19 @@
+# 프로젝트 개요
+온라인 쇼핑몰 서비스
+
+## 기술 스택
+- Spring Boot
+- MySQL
+- JUnit 5
+
+## 빌드/테스트 명령어
+- `./gradlew bootRun` -- 개발 서버 실행
+- `./gradlew test` -- 단위/통합 테스트 실행
+- `./gradlew spotlessCheck` -- 코드 포맷 검사
+- `./gradlew spotlessApply` -- 코드 포맷 자동 적용
+
+## 코드 규칙
+- 코드는 Google Java Format 스타일로 작성, Spotless로 검사한다.
+- 각 도메인 패키지 안에는 해당 도메인의 Entity, Repository, Service, Controller를 함께 둔다. DTO는 도메인 패키지 하위 `dto/` 서브패키지에 둔다.
+- DTO는 Java record로 작성, 요청 DTO에 jakarta.validation 어노테이션으로 검증한다.
+- 모든 비즈니스 예외는 ErrorCode enum + BusinessException 하나로 통일한다.
