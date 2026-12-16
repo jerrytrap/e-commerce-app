@@ -2,15 +2,18 @@
 name: start-code-review
 description: Spring Boot 코드 변경분을 리뷰한다. PR 리뷰, diff 검토, 커밋 전 점검을 요청할 때 사용한다.
 argument-hint: "[PR 번호]"
-allowed-tools: Read Grep Glob Bash(gh pr view *) Bash(gh pr diff *)
+allowed-tools: Read Grep Glob Bash(gh pr view *) Bash(gh pr diff *) Bash(gh api *)
 ---
 
 # 리뷰 절차
-1. 비교 기준 브랜치는 "$ARGUMENTS"다. 비어 있으면 main을 쓴다.
-2. `git diff <기준 브랜치>...HEAD`로 변경분을 확인한다.
-3. diff만 보고 판단하지 말고, 변경된 메서드의 호출부와 관련 테스트를 읽는다.
-4. 문제 후보마다 실제로 발생하는 입력이나 상황을 확인한다.
+1. 리뷰할 PR 번호는 "$ARGUMENTS"다. 비어 있으면 현재 브랜치의 PR을 쓴다.
+2. `gh pr view`로 PR 설명과 브랜치를 확인한다.
+   현재 브랜치가 PR의 작업 브랜치와 다르면 멈추고 알린다.
+3. `gh pr diff`로 변경분을 확인한다.
+4. diff만 보고 판단하지 말고, 변경된 메서드의 호출부와 관련 테스트를 읽는다.
+5. 문제 후보마다 실제로 발생하는 입력이나 상황을 확인한다.
    설명할 수 없으면 보고하지 않는다.
+6. 줄 번호는 추측하지 말고 Read로 파일을 열어 확인한다.
 
 # 확인 항목 (우선순위 순)
 1. 정확성: 잘못된 조건, null, 예외 누락, 경계값
@@ -23,10 +26,10 @@ allowed-tools: Read Grep Glob Bash(gh pr view *) Bash(gh pr diff *)
 - 이번 변경과 무관한 기존 코드
 - "~하면 더 좋을 수 있다" 수준의 추측
 
-# 출력 형식
-심각한 순서로 최대 5개만 보고한다.
+# 리뷰 내용
+각 항목을 인라인으로 리뷰한다.
 
-**[심각|보통] 파일:라인 - 한 줄 요약**
+**[심각|보통] - 한 줄 요약**
 - 발생 상황: 어떤 입력에서 무엇이 잘못되는지
 - 수정 제안: 최소한의 변경
 
