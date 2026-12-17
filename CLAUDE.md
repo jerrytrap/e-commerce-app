@@ -25,5 +25,5 @@
 - 한 커밋에는 한 가지 변경만 담는다.
 
 ## 브랜치
-- 한국어로 작성하고 `<prefix>/<기능>` 형식을 쓴다.
+- 영어로 작성하고 `<prefix>/<기능>` 형식을 쓴다.
 - prefix: feat, fix, refactor, test, docs, chore
