@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -27,6 +28,12 @@ public class DataInitializer implements CommandLineRunner {
   private final MemberRepository memberRepository;
   private final CartRepository cartRepository;
   private final PasswordEncoder passwordEncoder;
+
+  @Value("${ADMIN_EMAIL}")
+  private String adminEmail;
+
+  @Value("${ADMIN_PASSWORD}")
+  private String adminPassword;
 
   @Override
   @Transactional
@@ -61,8 +68,8 @@ public class DataInitializer implements CommandLineRunner {
     Member admin =
         memberRepository.save(
             Member.builder()
-                .email("admin@example.com")
-                .password(passwordEncoder.encode("admin1234!"))
+                .email(adminEmail)
+                .password(passwordEncoder.encode(adminPassword))
                 .name("관리자")
                 .role(MemberRole.ADMIN)
                 .build());
