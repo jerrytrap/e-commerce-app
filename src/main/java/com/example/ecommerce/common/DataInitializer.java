@@ -29,10 +29,10 @@ public class DataInitializer implements CommandLineRunner {
   private final CartRepository cartRepository;
   private final PasswordEncoder passwordEncoder;
 
-  @Value("${ADMIN_EMAIL:admin@example.com}")
+  @Value("${ADMIN_EMAIL}")
   private String adminEmail;
 
-  @Value("${ADMIN_PASSWORD:admin1234!}")
+  @Value("${ADMIN_PASSWORD}")
   private String adminPassword;
 
   @Override
