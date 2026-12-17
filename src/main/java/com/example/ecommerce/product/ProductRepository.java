@@ -9,9 +9,15 @@ import org.springframework.data.repository.query.Param;
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
   @Query(
-      "SELECT p FROM Product p "
-          + "WHERE (:categoryId IS NULL OR p.category.id = :categoryId) "
-          + "AND (:keyword IS NULL OR p.name LIKE CONCAT('%', :keyword, '%'))")
+      value =
+          "SELECT p FROM Product p "
+              + "JOIN FETCH p.category "
+              + "WHERE (:categoryId IS NULL OR p.category.id = :categoryId) "
+              + "AND (:keyword IS NULL OR p.name LIKE CONCAT('%', :keyword, '%'))",
+      countQuery =
+          "SELECT COUNT(p) FROM Product p "
+              + "WHERE (:categoryId IS NULL OR p.category.id = :categoryId) "
+              + "AND (:keyword IS NULL OR p.name LIKE CONCAT('%', :keyword, '%'))")
   Page<Product> search(
       @Param("categoryId") Long categoryId, @Param("keyword") String keyword, Pageable pageable);
 }
