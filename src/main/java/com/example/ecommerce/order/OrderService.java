@@ -66,6 +66,16 @@ public class OrderService {
     return OrderResponse.from(order);
   }
 
+  @Transactional
+  public OrderResponse shipNext(Long orderId) {
+    Order order =
+        orderRepository
+            .findById(orderId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+    order.progressShipping();
+    return OrderResponse.from(order);
+  }
+
   private OrderItem toOrderItem(CartItem cartItem) {
     Product product = cartItem.getProduct();
     product.decreaseStock(cartItem.getQuantity());
