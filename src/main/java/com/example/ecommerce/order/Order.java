@@ -16,22 +16,19 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Getter
 @Table(name = "orders")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Order extends BaseTimeEntity {
-
-  private static final int MIN_SHIPPING_DELAY_DAYS = 1;
-  private static final int MAX_SHIPPING_DELAY_DAYS = 2;
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,11 +42,10 @@ public class Order extends BaseTimeEntity {
   private List<OrderItem> orderItems = new ArrayList<>();
 
   @Enumerated(EnumType.STRING)
+  @JdbcTypeCode(SqlTypes.VARCHAR)
   private OrderStatus status;
 
   private int totalPrice;
-
-  private LocalDateTime nextStatusChangeAt;
 
   private Order(Member member, List<OrderItem> orderItems) {
     this.member = member;
@@ -79,7 +75,6 @@ public class Order extends BaseTimeEntity {
       throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);
     }
     this.status = OrderStatus.PAID;
-    scheduleNextStatusChange();
   }
 
   public void progressShipping() {
@@ -90,17 +85,5 @@ public class Order extends BaseTimeEntity {
           case IN_DELIVERY -> OrderStatus.DELIVERED;
           default -> throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);
         };
-
-    if (this.status == OrderStatus.DELIVERED) {
-      this.nextStatusChangeAt = null;
-    } else {
-      scheduleNextStatusChange();
-    }
-  }
-
-  private void scheduleNextStatusChange() {
-    int delayDays =
-        ThreadLocalRandom.current().nextInt(MIN_SHIPPING_DELAY_DAYS, MAX_SHIPPING_DELAY_DAYS + 1);
-    this.nextStatusChangeAt = LocalDateTime.now().plusDays(delayDays);
   }
 }

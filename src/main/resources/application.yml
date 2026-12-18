@@ -32,10 +32,6 @@ kakaopay:
   secret-key: ${KAKAOPAY_SECRET_KEY}
   base-url: ${KAKAOPAY_BASE_URL:https://open-api.kakaopay.com}
 
-shipping:
-  scheduler:
-    cron: ${SHIPPING_SCHEDULER_CRON:0 0 0 * * *}
-
 logging:
   level:
     com.example.ecommerce: debug

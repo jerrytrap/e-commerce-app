@@ -24,7 +24,3 @@ kakaopay:
   cid: TC0ONETIME
   secret-key: test-secret-key-dev
   base-url: https://open-api.kakaopay.com
-
-shipping:
-  scheduler:
-    cron: 0 0 0 * * *
