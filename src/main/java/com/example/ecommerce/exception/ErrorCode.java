@@ -35,6 +35,10 @@ public enum ErrorCode {
   PAYMENT_ALREADY_PROCESSED(HttpStatus.BAD_REQUEST, "이미 처리된 결제입니다."),
   KAKAOPAY_API_ERROR(HttpStatus.BAD_GATEWAY, "카카오페이 연동 중 오류가 발생했습니다."),
 
+  // Wishlist
+  ALREADY_WISHLISTED(HttpStatus.CONFLICT, "이미 찜한 상품입니다."),
+  WISHLIST_NOT_FOUND(HttpStatus.NOT_FOUND, "찜 목록에 해당 상품이 없습니다."),
+
   // Common
   INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST, "잘못된 입력값입니다.");
 
