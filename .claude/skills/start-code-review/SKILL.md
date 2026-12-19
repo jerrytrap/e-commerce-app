@@ -1,6 +1,7 @@
 ---
 name: start-code-review
 description: Spring Boot 코드 변경분을 리뷰한다. PR 리뷰, diff 검토, 커밋 전 점검을 요청할 때 사용한다.
+context: fork
 argument-hint: "[PR 번호]"
 allowed-tools: Read Grep Glob Bash(gh pr view *) Bash(gh pr diff *) Bash(gh api *)
 ---

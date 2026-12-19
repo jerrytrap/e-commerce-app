@@ -27,7 +27,17 @@ public enum ErrorCode {
   // Order
   ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 주문입니다."),
   ORDER_ALREADY_CANCELED(HttpStatus.BAD_REQUEST, "이미 취소된 주문입니다."),
+  INVALID_ORDER_STATUS(HttpStatus.BAD_REQUEST, "현재 주문 상태에서는 처리할 수 없습니다."),
   EMPTY_CART(HttpStatus.BAD_REQUEST, "장바구니가 비어 있습니다."),
+
+  // Payment
+  PAYMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 결제 요청입니다."),
+  PAYMENT_ALREADY_PROCESSED(HttpStatus.BAD_REQUEST, "이미 처리된 결제입니다."),
+  KAKAOPAY_API_ERROR(HttpStatus.BAD_GATEWAY, "카카오페이 연동 중 오류가 발생했습니다."),
+
+  // Wishlist
+  ALREADY_WISHLISTED(HttpStatus.CONFLICT, "이미 찜한 상품입니다."),
+  WISHLIST_NOT_FOUND(HttpStatus.NOT_FOUND, "찜 목록에 해당 상품이 없습니다."),
 
   // Common
   INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST, "잘못된 입력값입니다.");

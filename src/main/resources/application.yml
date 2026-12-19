@@ -24,6 +24,14 @@ jwt:
   access-token-validity-ms: 3600000
   refresh-token-validity-ms: 1209600000
 
+app:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+
+kakaopay:
+  cid: ${KAKAOPAY_CID:TC0ONETIME}
+  secret-key: ${KAKAOPAY_SECRET_KEY}
+  base-url: ${KAKAOPAY_BASE_URL:https://open-api.kakaopay.com}
+
 logging:
   level:
     com.example.ecommerce: debug
