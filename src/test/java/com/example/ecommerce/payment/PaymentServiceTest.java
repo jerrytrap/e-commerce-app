@@ -132,6 +132,92 @@ class PaymentServiceTest {
         .hasFieldOrPropertyWithValue("errorCode", ErrorCode.PAYMENT_NOT_FOUND);
   }
 
+  @Test
+  void cancelCallback_정상_요청이면_결제가_취소_상태가_된다() {
+    Payment payment = readyPayment("token-abc");
+    given(
+            paymentRepository.findFirstByOrderIdAndStatusOrderByCreatedAtDesc(
+                1L, PaymentStatus.READY))
+        .willReturn(Optional.of(payment));
+
+    paymentService.cancelCallback(1L, "token-abc");
+
+    assertThat(payment.getStatus()).isEqualTo(PaymentStatus.CANCELED);
+  }
+
+  @Test
+  void cancelCallback_토큰이_일치하지_않으면_예외가_발생한다() {
+    Payment payment = readyPayment("token-abc");
+    given(
+            paymentRepository.findFirstByOrderIdAndStatusOrderByCreatedAtDesc(
+                1L, PaymentStatus.READY))
+        .willReturn(Optional.of(payment));
+
+    assertThatThrownBy(() -> paymentService.cancelCallback(1L, "wrong-token"))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", ErrorCode.INVALID_CALLBACK_TOKEN);
+  }
+
+  @Test
+  void cancelCallback_준비된_결제가_없으면_예외가_발생한다() {
+    given(
+            paymentRepository.findFirstByOrderIdAndStatusOrderByCreatedAtDesc(
+                1L, PaymentStatus.READY))
+        .willReturn(Optional.empty());
+
+    assertThatThrownBy(() -> paymentService.cancelCallback(1L, "token-abc"))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", ErrorCode.PAYMENT_NOT_FOUND);
+  }
+
+  @Test
+  void failCallback_정상_요청이면_결제가_실패_상태가_된다() {
+    Payment payment = readyPayment("token-abc");
+    given(
+            paymentRepository.findFirstByOrderIdAndStatusOrderByCreatedAtDesc(
+                1L, PaymentStatus.READY))
+        .willReturn(Optional.of(payment));
+
+    paymentService.failCallback(1L, "token-abc");
+
+    assertThat(payment.getStatus()).isEqualTo(PaymentStatus.FAILED);
+  }
+
+  @Test
+  void failCallback_토큰이_일치하지_않으면_예외가_발생한다() {
+    Payment payment = readyPayment("token-abc");
+    given(
+            paymentRepository.findFirstByOrderIdAndStatusOrderByCreatedAtDesc(
+                1L, PaymentStatus.READY))
+        .willReturn(Optional.of(payment));
+
+    assertThatThrownBy(() -> paymentService.failCallback(1L, "wrong-token"))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", ErrorCode.INVALID_CALLBACK_TOKEN);
+  }
+
+  @Test
+  void failCallback_준비된_결제가_없으면_예외가_발생한다() {
+    given(
+            paymentRepository.findFirstByOrderIdAndStatusOrderByCreatedAtDesc(
+                1L, PaymentStatus.READY))
+        .willReturn(Optional.empty());
+
+    assertThatThrownBy(() -> paymentService.failCallback(1L, "token-abc"))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", ErrorCode.PAYMENT_NOT_FOUND);
+  }
+
+  private Payment readyPayment(String callbackToken) {
+    Order order = order(1L, 10L, 10000);
+    return Payment.builder()
+        .order(order)
+        .tid("tid-123")
+        .amount(10000)
+        .callbackToken(callbackToken)
+        .build();
+  }
+
   private Order order(Long orderId, Long memberId, int price) {
     Member member =
         Member.builder()
