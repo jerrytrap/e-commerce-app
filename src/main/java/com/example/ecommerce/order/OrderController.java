@@ -44,4 +44,9 @@ public class OrderController {
       @AuthenticationPrincipal CustomUserDetails userDetails, @PathVariable Long orderId) {
     return ResponseEntity.ok(orderService.cancelOrder(userDetails.getMemberId(), orderId));
   }
+
+  @PostMapping("/{orderId}/ship-next")
+  public ResponseEntity<OrderResponse> shipNext(@PathVariable Long orderId) {
+    return ResponseEntity.ok(orderService.shipNext(orderId));
+  }
 }

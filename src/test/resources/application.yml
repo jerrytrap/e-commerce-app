@@ -16,3 +16,11 @@ jwt:
 
 ADMIN_EMAIL: test-admin@example.com
 ADMIN_PASSWORD: test-admin-1234!
+
+app:
+  base-url: http://localhost:8080
+
+kakaopay:
+  cid: TC0ONETIME
+  secret-key: test-secret-key-dev
+  base-url: https://open-api.kakaopay.com

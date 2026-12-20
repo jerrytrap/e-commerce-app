@@ -21,6 +21,8 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Getter
@@ -40,6 +42,7 @@ public class Order extends BaseTimeEntity {
   private List<OrderItem> orderItems = new ArrayList<>();
 
   @Enumerated(EnumType.STRING)
+  @JdbcTypeCode(SqlTypes.VARCHAR)
   private OrderStatus status;
 
   private int totalPrice;
@@ -60,7 +63,27 @@ public class Order extends BaseTimeEntity {
     if (this.status == OrderStatus.CANCELED) {
       throw new BusinessException(ErrorCode.ORDER_ALREADY_CANCELED);
     }
+    if (this.status != OrderStatus.ORDERED) {
+      throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);
+    }
     this.status = OrderStatus.CANCELED;
     orderItems.forEach(item -> item.getProduct().increaseStock(item.getQuantity()));
+  }
+
+  public void markAsPaid() {
+    if (this.status != OrderStatus.ORDERED) {
+      throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);
+    }
+    this.status = OrderStatus.PAID;
+  }
+
+  public void progressShipping() {
+    this.status =
+        switch (this.status) {
+          case PAID -> OrderStatus.SHIPPED;
+          case SHIPPED -> OrderStatus.IN_DELIVERY;
+          case IN_DELIVERY -> OrderStatus.DELIVERED;
+          default -> throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);
+        };
   }
 }
