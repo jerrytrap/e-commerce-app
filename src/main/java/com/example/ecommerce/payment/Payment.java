@@ -45,13 +45,17 @@ public class Payment extends BaseTimeEntity {
   @Column(nullable = false)
   private int amount;
 
+  @Column(nullable = false)
+  private String callbackToken;
+
   private LocalDateTime approvedAt;
 
   @Builder
-  public Payment(Order order, String tid, int amount) {
+  public Payment(Order order, String tid, int amount, String callbackToken) {
     this.order = order;
     this.tid = tid;
     this.amount = amount;
+    this.callbackToken = callbackToken;
     this.status = PaymentStatus.READY;
   }
 

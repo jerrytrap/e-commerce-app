@@ -35,14 +35,16 @@ public class PaymentController {
   }
 
   @GetMapping("/cancel")
-  public ResponseEntity<Void> cancel(@PathVariable Long orderId) {
-    paymentService.cancelCallback(orderId);
+  public ResponseEntity<Void> cancel(
+      @PathVariable Long orderId, @RequestParam("token") String token) {
+    paymentService.cancelCallback(orderId, token);
     return ResponseEntity.ok().build();
   }
 
   @GetMapping("/fail")
-  public ResponseEntity<Void> fail(@PathVariable Long orderId) {
-    paymentService.failCallback(orderId);
+  public ResponseEntity<Void> fail(
+      @PathVariable Long orderId, @RequestParam("token") String token) {
+    paymentService.failCallback(orderId, token);
     return ResponseEntity.ok().build();
   }
 }

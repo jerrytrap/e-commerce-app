@@ -11,6 +11,7 @@ import com.example.ecommerce.payment.dto.KakaoPayApproveResponse;
 import com.example.ecommerce.payment.dto.KakaoPayReadyRequest;
 import com.example.ecommerce.payment.dto.KakaoPayReadyResponse;
 import com.example.ecommerce.payment.dto.PaymentResponse;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,13 +33,15 @@ public class PaymentService {
   @Lazy @Autowired private PaymentService self;
 
   public PaymentResponse ready(Long memberId, Long orderId) {
-    KakaoPayReadyRequest request = self.prepareReadyRequest(memberId, orderId);
+    String callbackToken = UUID.randomUUID().toString();
+    KakaoPayReadyRequest request = self.prepareReadyRequest(memberId, orderId, callbackToken);
     KakaoPayReadyResponse response = kakaoPayClient.ready(request);
-    return self.saveReadyPayment(orderId, response);
+    return self.saveReadyPayment(orderId, callbackToken, response);
   }
 
   @Transactional(readOnly = true)
-  public KakaoPayReadyRequest prepareReadyRequest(Long memberId, Long orderId) {
+  public KakaoPayReadyRequest prepareReadyRequest(
+      Long memberId, Long orderId, String callbackToken) {
     Order order = findOwnedOrder(memberId, orderId);
     if (order.getStatus() != OrderStatus.ORDERED) {
       throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);
@@ -53,15 +56,21 @@ public class PaymentService {
         order.getTotalPrice(),
         0,
         callbackUrl(orderId, "approve"),
-        callbackUrl(orderId, "cancel"),
-        callbackUrl(orderId, "fail"));
+        callbackUrl(orderId, "cancel", callbackToken),
+        callbackUrl(orderId, "fail", callbackToken));
   }
 
   @Transactional
-  public PaymentResponse saveReadyPayment(Long orderId, KakaoPayReadyResponse response) {
+  public PaymentResponse saveReadyPayment(
+      Long orderId, String callbackToken, KakaoPayReadyResponse response) {
     Order order = findOrder(orderId);
     Payment payment =
-        Payment.builder().order(order).tid(response.tid()).amount(order.getTotalPrice()).build();
+        Payment.builder()
+            .order(order)
+            .tid(response.tid())
+            .amount(order.getTotalPrice())
+            .callbackToken(callbackToken)
+            .build();
     paymentRepository.save(payment);
 
     return new PaymentResponse(
@@ -106,13 +115,23 @@ public class PaymentService {
   }
 
   @Transactional
-  public void cancelCallback(Long orderId) {
-    findReadyPayment(orderId).cancel();
+  public void cancelCallback(Long orderId, String token) {
+    Payment payment = findReadyPayment(orderId);
+    verifyCallbackToken(payment, token);
+    payment.cancel();
   }
 
   @Transactional
-  public void failCallback(Long orderId) {
-    findReadyPayment(orderId).fail();
+  public void failCallback(Long orderId, String token) {
+    Payment payment = findReadyPayment(orderId);
+    verifyCallbackToken(payment, token);
+    payment.fail();
+  }
+
+  private void verifyCallbackToken(Payment payment, String token) {
+    if (!payment.getCallbackToken().equals(token)) {
+      throw new BusinessException(ErrorCode.INVALID_CALLBACK_TOKEN);
+    }
   }
 
   private Order findOwnedOrder(Long memberId, Long orderId) {
@@ -137,6 +156,10 @@ public class PaymentService {
 
   private String callbackUrl(Long orderId, String action) {
     return appBaseUrl + "/api/orders/" + orderId + "/payments/" + action;
+  }
+
+  private String callbackUrl(Long orderId, String action, String token) {
+    return callbackUrl(orderId, action) + "?token=" + token;
   }
 
   private String itemName(Order order) {
