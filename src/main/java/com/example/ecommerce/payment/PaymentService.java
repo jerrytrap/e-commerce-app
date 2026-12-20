@@ -12,13 +12,14 @@ import com.example.ecommerce.payment.dto.KakaoPayReadyRequest;
 import com.example.ecommerce.payment.dto.KakaoPayReadyResponse;
 import com.example.ecommerce.payment.dto.PaymentResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class PaymentService {
 
   private final PaymentRepository paymentRepository;
@@ -28,28 +29,37 @@ public class PaymentService {
   @Value("${app.base-url}")
   private String appBaseUrl;
 
-  @Transactional
+  @Lazy @Autowired private PaymentService self;
+
   public PaymentResponse ready(Long memberId, Long orderId) {
+    KakaoPayReadyRequest request = self.prepareReadyRequest(memberId, orderId);
+    KakaoPayReadyResponse response = kakaoPayClient.ready(request);
+    return self.saveReadyPayment(orderId, response);
+  }
+
+  @Transactional(readOnly = true)
+  public KakaoPayReadyRequest prepareReadyRequest(Long memberId, Long orderId) {
     Order order = findOwnedOrder(memberId, orderId);
     if (order.getStatus() != OrderStatus.ORDERED) {
       throw new BusinessException(ErrorCode.INVALID_ORDER_STATUS);
     }
 
-    KakaoPayReadyRequest request =
-        new KakaoPayReadyRequest(
-            kakaoPayClient.getCid(),
-            order.getId().toString(),
-            order.getMember().getId().toString(),
-            itemName(order),
-            itemQuantity(order),
-            order.getTotalPrice(),
-            0,
-            callbackUrl(orderId, "approve"),
-            callbackUrl(orderId, "cancel"),
-            callbackUrl(orderId, "fail"));
+    return new KakaoPayReadyRequest(
+        kakaoPayClient.getCid(),
+        order.getId().toString(),
+        order.getMember().getId().toString(),
+        itemName(order),
+        itemQuantity(order),
+        order.getTotalPrice(),
+        0,
+        callbackUrl(orderId, "approve"),
+        callbackUrl(orderId, "cancel"),
+        callbackUrl(orderId, "fail"));
+  }
 
-    KakaoPayReadyResponse response = kakaoPayClient.ready(request);
-
+  @Transactional
+  public PaymentResponse saveReadyPayment(Long orderId, KakaoPayReadyResponse response) {
+    Order order = findOrder(orderId);
     Payment payment =
         Payment.builder().order(order).tid(response.tid()).amount(order.getTotalPrice()).build();
     paymentRepository.save(payment);
@@ -62,29 +72,37 @@ public class PaymentService {
         response.nextRedirectAppUrl());
   }
 
-  @Transactional
   public void approve(Long orderId, String pgToken) {
-    Order order = findOrder(orderId);
-    if (order.getStatus() != OrderStatus.ORDERED) {
-      throw new BusinessException(ErrorCode.PAYMENT_ALREADY_PROCESSED);
-    }
-
-    Payment payment = findReadyPayment(orderId);
-    KakaoPayApproveRequest request =
-        new KakaoPayApproveRequest(
-            kakaoPayClient.getCid(),
-            payment.getTid(),
-            order.getId().toString(),
-            order.getMember().getId().toString(),
-            pgToken);
+    KakaoPayApproveRequest request = self.prepareApproveRequest(orderId, pgToken);
 
     KakaoPayApproveResponse response = kakaoPayClient.approve(request);
     if (response == null) {
       throw new BusinessException(ErrorCode.KAKAOPAY_API_ERROR);
     }
 
-    payment.approve();
-    order.markAsPaid();
+    self.completeApprove(orderId);
+  }
+
+  @Transactional(readOnly = true)
+  public KakaoPayApproveRequest prepareApproveRequest(Long orderId, String pgToken) {
+    Order order = findOrder(orderId);
+    if (order.getStatus() != OrderStatus.ORDERED) {
+      throw new BusinessException(ErrorCode.PAYMENT_ALREADY_PROCESSED);
+    }
+
+    Payment payment = findReadyPayment(orderId);
+    return new KakaoPayApproveRequest(
+        kakaoPayClient.getCid(),
+        payment.getTid(),
+        order.getId().toString(),
+        order.getMember().getId().toString(),
+        pgToken);
+  }
+
+  @Transactional
+  public void completeApprove(Long orderId) {
+    findReadyPayment(orderId).approve();
+    findOrder(orderId).markAsPaid();
   }
 
   @Transactional

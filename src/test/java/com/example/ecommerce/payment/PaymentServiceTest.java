@@ -43,6 +43,7 @@ class PaymentServiceTest {
   @BeforeEach
   void setUp() {
     ReflectionTestUtils.setField(paymentService, "appBaseUrl", "http://localhost:8080");
+    ReflectionTestUtils.setField(paymentService, "self", paymentService);
   }
 
   @Test
