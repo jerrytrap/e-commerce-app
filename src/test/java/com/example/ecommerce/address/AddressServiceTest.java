@@ -11,6 +11,7 @@ import com.example.ecommerce.exception.ErrorCode;
 import com.example.ecommerce.member.Member;
 import com.example.ecommerce.member.MemberRepository;
 import com.example.ecommerce.member.MemberRole;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -81,6 +82,19 @@ class AddressServiceTest {
     addressService.deleteAddress(10L, 1L);
 
     verify(addressRepository).delete(address);
+  }
+
+  @Test
+  void deleteAddress_기본_배송지를_삭제하면_남은_배송지_중_하나를_기본으로_승격한다() {
+    Address defaultAddress = address(member(10L), true);
+    Address remaining = address(member(10L), false);
+    given(addressRepository.findByIdAndMemberId(1L, 10L)).willReturn(Optional.of(defaultAddress));
+    given(addressRepository.findAllByMemberIdOrderByIsDefaultDescCreatedAtDesc(10L))
+        .willReturn(List.of(remaining));
+
+    addressService.deleteAddress(10L, 1L);
+
+    assertThat(remaining.isDefault()).isTrue();
   }
 
   private AddressRequest request(boolean isDefault) {

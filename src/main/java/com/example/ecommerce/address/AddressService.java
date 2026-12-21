@@ -75,7 +75,14 @@ public class AddressService {
   @Transactional
   public void deleteAddress(Long memberId, Long addressId) {
     Address address = findOwnedAddress(memberId, addressId);
+    boolean wasDefault = address.isDefault();
     addressRepository.delete(address);
+
+    if (wasDefault) {
+      addressRepository.findAllByMemberIdOrderByIsDefaultDescCreatedAtDesc(memberId).stream()
+          .findFirst()
+          .ifPresent(Address::markAsDefault);
+    }
   }
 
   private void unmarkCurrentDefault(Long memberId) {
