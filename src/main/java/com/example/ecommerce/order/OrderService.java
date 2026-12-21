@@ -1,5 +1,7 @@
 package com.example.ecommerce.order;
 
+import com.example.ecommerce.address.Address;
+import com.example.ecommerce.address.AddressRepository;
 import com.example.ecommerce.cart.Cart;
 import com.example.ecommerce.cart.CartItem;
 import com.example.ecommerce.cart.CartRepository;
@@ -7,6 +9,7 @@ import com.example.ecommerce.exception.BusinessException;
 import com.example.ecommerce.exception.ErrorCode;
 import com.example.ecommerce.member.Member;
 import com.example.ecommerce.member.MemberRepository;
+import com.example.ecommerce.order.dto.OrderRequest;
 import com.example.ecommerce.order.dto.OrderResponse;
 import com.example.ecommerce.product.Product;
 import java.util.List;
@@ -22,13 +25,19 @@ public class OrderService {
   private final OrderRepository orderRepository;
   private final CartRepository cartRepository;
   private final MemberRepository memberRepository;
+  private final AddressRepository addressRepository;
 
   @Transactional
-  public OrderResponse createOrder(Long memberId) {
+  public OrderResponse createOrder(Long memberId, OrderRequest request) {
     Member member =
         memberRepository
             .findById(memberId)
             .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+
+    Address shippingAddress =
+        addressRepository
+            .findByIdAndMemberId(request.addressId(), memberId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.ADDRESS_NOT_FOUND));
 
     Cart cart =
         cartRepository
@@ -41,7 +50,7 @@ public class OrderService {
 
     List<OrderItem> orderItems = cart.getCartItems().stream().map(this::toOrderItem).toList();
 
-    Order order = Order.createOrder(member, orderItems);
+    Order order = Order.createOrder(member, orderItems, shippingAddress);
     orderRepository.save(order);
 
     cart.clear();
