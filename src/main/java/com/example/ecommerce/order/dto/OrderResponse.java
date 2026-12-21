@@ -9,6 +9,11 @@ public record OrderResponse(
     String status,
     int totalPrice,
     LocalDateTime orderedAt,
+    String recipientName,
+    String phone,
+    String zipCode,
+    String address1,
+    String address2,
     List<OrderItemResponse> items) {
   public static OrderResponse from(Order order) {
     List<OrderItemResponse> items =
@@ -18,6 +23,11 @@ public record OrderResponse(
         order.getStatus().name(),
         order.getTotalPrice(),
         order.getCreatedAt(),
+        order.getRecipientName(),
+        order.getPhone(),
+        order.getZipCode(),
+        order.getAddress1(),
+        order.getAddress2(),
         items);
   }
 }

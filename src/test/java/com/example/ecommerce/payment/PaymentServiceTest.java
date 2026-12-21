@@ -7,6 +7,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import com.example.ecommerce.address.Address;
 import com.example.ecommerce.category.Category;
 import com.example.ecommerce.exception.BusinessException;
 import com.example.ecommerce.exception.ErrorCode;
@@ -240,7 +241,18 @@ class PaymentServiceTest {
     OrderItem orderItem =
         OrderItem.builder().product(product).orderPrice(price).quantity(1).build();
 
-    Order order = Order.createOrder(member, List.of(orderItem));
+    Address address =
+        Address.builder()
+            .member(member)
+            .recipientName("홍길동")
+            .phone("010-1234-5678")
+            .zipCode("12345")
+            .address1("서울시 강남구")
+            .address2("101동 101호")
+            .isDefault(true)
+            .build();
+
+    Order order = Order.createOrder(member, List.of(orderItem), address);
     ReflectionTestUtils.setField(order, "id", orderId);
     return order;
   }

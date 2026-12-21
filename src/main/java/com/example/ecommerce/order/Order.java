@@ -1,10 +1,12 @@
 package com.example.ecommerce.order;
 
+import com.example.ecommerce.address.Address;
 import com.example.ecommerce.common.BaseTimeEntity;
 import com.example.ecommerce.exception.BusinessException;
 import com.example.ecommerce.exception.ErrorCode;
 import com.example.ecommerce.member.Member;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -47,16 +49,36 @@ public class Order extends BaseTimeEntity {
 
   private int totalPrice;
 
-  private Order(Member member, List<OrderItem> orderItems) {
+  @Column(nullable = false)
+  private String recipientName;
+
+  @Column(nullable = false)
+  private String phone;
+
+  @Column(nullable = false)
+  private String zipCode;
+
+  @Column(nullable = false)
+  private String address1;
+
+  private String address2;
+
+  private Order(Member member, List<OrderItem> orderItems, Address shippingAddress) {
     this.member = member;
     this.orderItems = orderItems;
     this.status = OrderStatus.ORDERED;
     this.totalPrice = orderItems.stream().mapToInt(OrderItem::getTotalPrice).sum();
+    this.recipientName = shippingAddress.getRecipientName();
+    this.phone = shippingAddress.getPhone();
+    this.zipCode = shippingAddress.getZipCode();
+    this.address1 = shippingAddress.getAddress1();
+    this.address2 = shippingAddress.getAddress2();
     orderItems.forEach(item -> item.assignOrder(this));
   }
 
-  public static Order createOrder(Member member, List<OrderItem> orderItems) {
-    return new Order(member, orderItems);
+  public static Order createOrder(
+      Member member, List<OrderItem> orderItems, Address shippingAddress) {
+    return new Order(member, orderItems, shippingAddress);
   }
 
   public void cancel() {
