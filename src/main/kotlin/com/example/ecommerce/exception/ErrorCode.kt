@@ -42,6 +42,9 @@ enum class ErrorCode(
     ALREADY_WISHLISTED(HttpStatus.CONFLICT, "이미 찜한 상품입니다."),
     WISHLIST_NOT_FOUND(HttpStatus.NOT_FOUND, "찜 목록에 해당 상품이 없습니다."),
 
+    // Address
+    ADDRESS_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 배송지입니다."),
+
     // Common
     INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST, "잘못된 입력값입니다."),
 }
