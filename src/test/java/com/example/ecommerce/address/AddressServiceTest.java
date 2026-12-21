@@ -61,6 +61,15 @@ class AddressServiceTest {
   }
 
   @Test
+  void updateAddress_다른_회원의_배송지이면_예외가_발생한다() {
+    given(addressRepository.findByIdAndMemberId(1L, 10L)).willReturn(Optional.empty());
+
+    assertThatThrownBy(() -> addressService.updateAddress(10L, 1L, request(false)))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", ErrorCode.ADDRESS_NOT_FOUND);
+  }
+
+  @Test
   void updateAddress_기본_배송지로_변경하면_기존_기본_배송지를_해제한다() {
     Address target = address(member(10L), false);
     Address existingDefault = address(member(10L), true);
@@ -82,6 +91,27 @@ class AddressServiceTest {
     addressService.deleteAddress(10L, 1L);
 
     verify(addressRepository).delete(address);
+  }
+
+  @Test
+  void deleteAddress_다른_회원의_배송지이면_예외가_발생한다() {
+    given(addressRepository.findByIdAndMemberId(1L, 10L)).willReturn(Optional.empty());
+
+    assertThatThrownBy(() -> addressService.deleteAddress(10L, 1L))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", ErrorCode.ADDRESS_NOT_FOUND);
+  }
+
+  @Test
+  void deleteAddress_마지막_배송지를_삭제하면_예외없이_종료된다() {
+    Address defaultAddress = address(member(10L), true);
+    given(addressRepository.findByIdAndMemberId(1L, 10L)).willReturn(Optional.of(defaultAddress));
+    given(addressRepository.findAllByMemberIdOrderByIsDefaultDescCreatedAtDesc(10L))
+        .willReturn(List.of());
+
+    addressService.deleteAddress(10L, 1L);
+
+    verify(addressRepository).delete(defaultAddress);
   }
 
   @Test

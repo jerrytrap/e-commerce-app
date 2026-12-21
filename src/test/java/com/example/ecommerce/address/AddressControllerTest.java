@@ -127,10 +127,37 @@ class AddressControllerTest {
   }
 
   @Test
+  void updateAddress_다른_회원의_배송지이면_404를_응답한다() throws Exception {
+    willThrow(new BusinessException(ErrorCode.ADDRESS_NOT_FOUND))
+        .given(addressService)
+        .updateAddress(eq(10L), eq(1L), any(AddressRequest.class));
+
+    mockMvc
+        .perform(
+            put("/api/addresses/{addressId}", 1L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request())))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value(ErrorCode.ADDRESS_NOT_FOUND.name()));
+  }
+
+  @Test
   void deleteAddress_정상_요청이면_204를_응답한다() throws Exception {
     mockMvc.perform(delete("/api/addresses/{addressId}", 1L)).andExpect(status().isNoContent());
 
     verify(addressService).deleteAddress(eq(10L), eq(1L));
+  }
+
+  @Test
+  void deleteAddress_다른_회원의_배송지이면_404를_응답한다() throws Exception {
+    willThrow(new BusinessException(ErrorCode.ADDRESS_NOT_FOUND))
+        .given(addressService)
+        .deleteAddress(eq(10L), eq(1L));
+
+    mockMvc
+        .perform(delete("/api/addresses/{addressId}", 1L))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value(ErrorCode.ADDRESS_NOT_FOUND.name()));
   }
 
   private AddressRequest request() {
