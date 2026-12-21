@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -31,6 +32,12 @@ public class AddressController {
     return ResponseEntity.ok(addressService.getAddresses(userDetails.getMemberId()));
   }
 
+  @GetMapping("/{addressId}")
+  public ResponseEntity<AddressResponse> getAddress(
+      @AuthenticationPrincipal CustomUserDetails userDetails, @PathVariable Long addressId) {
+    return ResponseEntity.ok(addressService.getAddress(userDetails.getMemberId(), addressId));
+  }
+
   @PostMapping
   public ResponseEntity<AddressResponse> addAddress(
       @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -46,6 +53,13 @@ public class AddressController {
       @Valid @RequestBody AddressRequest request) {
     return ResponseEntity.ok(
         addressService.updateAddress(userDetails.getMemberId(), addressId, request));
+  }
+
+  @PatchMapping("/{addressId}/default")
+  public ResponseEntity<AddressResponse> setDefaultAddress(
+      @AuthenticationPrincipal CustomUserDetails userDetails, @PathVariable Long addressId) {
+    return ResponseEntity.ok(
+        addressService.setDefaultAddress(userDetails.getMemberId(), addressId));
   }
 
   @DeleteMapping("/{addressId}")

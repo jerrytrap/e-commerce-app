@@ -27,6 +27,10 @@ public class AddressService {
         .toList();
   }
 
+  public AddressResponse getAddress(Long memberId, Long addressId) {
+    return AddressResponse.from(findOwnedAddress(memberId, addressId));
+  }
+
   @Transactional
   public AddressResponse addAddress(Long memberId, AddressRequest request) {
     Member member =
@@ -76,6 +80,16 @@ public class AddressService {
       address.markAsDefault();
     }
 
+    return AddressResponse.from(address);
+  }
+
+  @Transactional
+  public AddressResponse setDefaultAddress(Long memberId, Long addressId) {
+    Address address = findOwnedAddress(memberId, addressId);
+    if (!address.isDefault()) {
+      unmarkCurrentDefault(memberId);
+      address.markAsDefault();
+    }
     return AddressResponse.from(address);
   }
 

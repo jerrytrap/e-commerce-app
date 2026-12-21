@@ -7,6 +7,7 @@ import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -80,6 +81,54 @@ class AddressControllerTest {
         .perform(get("/api/addresses"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].recipientName").value("홍길동"));
+  }
+
+  @Test
+  void getAddress_본인_소유의_배송지이면_200을_응답한다() throws Exception {
+    AddressResponse response =
+        new AddressResponse(1L, "홍길동", "010-1234-5678", "12345", "서울시 강남구", "101동 101호", true);
+    given(addressService.getAddress(10L, 1L)).willReturn(response);
+
+    mockMvc
+        .perform(get("/api/addresses/{addressId}", 1L))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.recipientName").value("홍길동"));
+  }
+
+  @Test
+  void getAddress_다른_회원의_배송지이면_404를_응답한다() throws Exception {
+    willThrow(new BusinessException(ErrorCode.ADDRESS_NOT_FOUND))
+        .given(addressService)
+        .getAddress(10L, 1L);
+
+    mockMvc
+        .perform(get("/api/addresses/{addressId}", 1L))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value(ErrorCode.ADDRESS_NOT_FOUND.name()));
+  }
+
+  @Test
+  void setDefaultAddress_본인_소유의_배송지이면_200을_응답한다() throws Exception {
+    AddressResponse response =
+        new AddressResponse(1L, "홍길동", "010-1234-5678", "12345", "서울시 강남구", "101동 101호", true);
+    given(addressService.setDefaultAddress(10L, 1L)).willReturn(response);
+
+    mockMvc
+        .perform(patch("/api/addresses/{addressId}/default", 1L))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.isDefault").value(true));
+  }
+
+  @Test
+  void setDefaultAddress_다른_회원의_배송지이면_404를_응답한다() throws Exception {
+    willThrow(new BusinessException(ErrorCode.ADDRESS_NOT_FOUND))
+        .given(addressService)
+        .setDefaultAddress(10L, 1L);
+
+    mockMvc
+        .perform(patch("/api/addresses/{addressId}/default", 1L))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value(ErrorCode.ADDRESS_NOT_FOUND.name()));
   }
 
   @Test

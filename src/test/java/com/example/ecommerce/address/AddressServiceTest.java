@@ -3,6 +3,7 @@ package com.example.ecommerce.address;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import com.example.ecommerce.address.dto.AddressRequest;
@@ -59,6 +60,59 @@ class AddressServiceTest {
     assertThatThrownBy(() -> addressService.addAddress(10L, request(false)))
         .isInstanceOf(BusinessException.class)
         .hasFieldOrPropertyWithValue("errorCode", ErrorCode.ADDRESS_LIMIT_EXCEEDED);
+  }
+
+  @Test
+  void getAddress_본인_소유의_배송지를_조회한다() {
+    Address address = address(member(10L), true);
+    given(addressRepository.findByIdAndMemberId(1L, 10L)).willReturn(Optional.of(address));
+
+    var result = addressService.getAddress(10L, 1L);
+
+    assertThat(result.id()).isEqualTo(address.getId());
+  }
+
+  @Test
+  void getAddress_다른_회원의_배송지이면_예외가_발생한다() {
+    given(addressRepository.findByIdAndMemberId(1L, 10L)).willReturn(Optional.empty());
+
+    assertThatThrownBy(() -> addressService.getAddress(10L, 1L))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", ErrorCode.ADDRESS_NOT_FOUND);
+  }
+
+  @Test
+  void setDefaultAddress_다른_배송지를_기본으로_지정하면_기존_기본_배송지를_해제한다() {
+    Address target = address(member(10L), false);
+    Address existingDefault = address(member(10L), true);
+    given(addressRepository.findByIdAndMemberId(1L, 10L)).willReturn(Optional.of(target));
+    given(addressRepository.findByMemberIdAndIsDefaultTrue(10L))
+        .willReturn(Optional.of(existingDefault));
+
+    var result = addressService.setDefaultAddress(10L, 1L);
+
+    assertThat(result.isDefault()).isTrue();
+    assertThat(existingDefault.isDefault()).isFalse();
+  }
+
+  @Test
+  void setDefaultAddress_이미_기본_배송지이면_그대로_유지된다() {
+    Address target = address(member(10L), true);
+    given(addressRepository.findByIdAndMemberId(1L, 10L)).willReturn(Optional.of(target));
+
+    var result = addressService.setDefaultAddress(10L, 1L);
+
+    assertThat(result.isDefault()).isTrue();
+    verify(addressRepository, never()).findByMemberIdAndIsDefaultTrue(10L);
+  }
+
+  @Test
+  void setDefaultAddress_다른_회원의_배송지이면_예외가_발생한다() {
+    given(addressRepository.findByIdAndMemberId(1L, 10L)).willReturn(Optional.empty());
+
+    assertThatThrownBy(() -> addressService.setDefaultAddress(10L, 1L))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", ErrorCode.ADDRESS_NOT_FOUND);
   }
 
   @Test
