@@ -112,6 +112,47 @@ class AddressControllerTest {
   }
 
   @Test
+  void addAddress_연락처_형식이_올바르지_않으면_400을_응답한다() throws Exception {
+    AddressRequest invalidRequest =
+        new AddressRequest("홍길동", "01012345678", "12345", "서울시 강남구", "101동 101호", true);
+
+    mockMvc
+        .perform(
+            post("/api/addresses")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidRequest)))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void addAddress_우편번호_형식이_올바르지_않으면_400을_응답한다() throws Exception {
+    AddressRequest invalidRequest =
+        new AddressRequest("홍길동", "010-1234-5678", "1234", "서울시 강남구", "101동 101호", true);
+
+    mockMvc
+        .perform(
+            post("/api/addresses")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidRequest)))
+        .andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void addAddress_배송지_개수_제한을_초과하면_400을_응답한다() throws Exception {
+    willThrow(new BusinessException(ErrorCode.ADDRESS_LIMIT_EXCEEDED))
+        .given(addressService)
+        .addAddress(eq(10L), any(AddressRequest.class));
+
+    mockMvc
+        .perform(
+            post("/api/addresses")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request())))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value(ErrorCode.ADDRESS_LIMIT_EXCEEDED.name()));
+  }
+
+  @Test
   void updateAddress_존재하지_않는_배송지이면_404를_응답한다() throws Exception {
     willThrow(new BusinessException(ErrorCode.ADDRESS_NOT_FOUND))
         .given(addressService)

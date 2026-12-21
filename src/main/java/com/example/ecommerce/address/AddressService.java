@@ -16,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class AddressService {
 
+  private static final int MAX_ADDRESS_COUNT = 5;
+
   private final AddressRepository addressRepository;
   private final MemberRepository memberRepository;
 
@@ -32,7 +34,12 @@ public class AddressService {
             .findById(memberId)
             .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
 
-    boolean isFirstAddress = !addressRepository.existsByMemberId(memberId);
+    long addressCount = addressRepository.countByMemberId(memberId);
+    if (addressCount >= MAX_ADDRESS_COUNT) {
+      throw new BusinessException(ErrorCode.ADDRESS_LIMIT_EXCEEDED);
+    }
+
+    boolean isFirstAddress = addressCount == 0;
     boolean isDefault = isFirstAddress || request.isDefault();
 
     if (isDefault) {

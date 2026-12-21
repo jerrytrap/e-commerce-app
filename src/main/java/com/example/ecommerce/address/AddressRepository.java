@@ -12,5 +12,5 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
 
   Optional<Address> findByMemberIdAndIsDefaultTrue(Long memberId);
 
-  boolean existsByMemberId(Long memberId);
+  long countByMemberId(Long memberId);
 }

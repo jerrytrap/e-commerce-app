@@ -42,11 +42,12 @@ class AddressRepositoryTest {
   }
 
   @Test
-  void existsByMemberId_배송지가_있으면_true를_반환한다() {
+  void countByMemberId_회원의_배송지_개수를_반환한다() {
     Member member = memberRepository.save(member("test@example.com"));
     addressRepository.save(address(member, true));
+    addressRepository.save(address(member, false));
 
-    assertThat(addressRepository.existsByMemberId(member.getId())).isTrue();
+    assertThat(addressRepository.countByMemberId(member.getId())).isEqualTo(2L);
   }
 
   private Member member(String email) {

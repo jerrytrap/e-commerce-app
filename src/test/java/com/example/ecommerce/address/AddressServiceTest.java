@@ -31,7 +31,7 @@ class AddressServiceTest {
   @Test
   void addAddress_첫_배송지이면_요청값과_무관하게_기본_배송지로_저장한다() {
     given(memberRepository.findById(10L)).willReturn(Optional.of(member(10L)));
-    given(addressRepository.existsByMemberId(10L)).willReturn(false);
+    given(addressRepository.countByMemberId(10L)).willReturn(0L);
 
     var result = addressService.addAddress(10L, request(false));
 
@@ -41,7 +41,7 @@ class AddressServiceTest {
   @Test
   void addAddress_기본_배송지로_등록하면_기존_기본_배송지를_해제한다() {
     given(memberRepository.findById(10L)).willReturn(Optional.of(member(10L)));
-    given(addressRepository.existsByMemberId(10L)).willReturn(true);
+    given(addressRepository.countByMemberId(10L)).willReturn(1L);
     Address existingDefault = address(member(10L), true);
     given(addressRepository.findByMemberIdAndIsDefaultTrue(10L))
         .willReturn(Optional.of(existingDefault));
@@ -49,6 +49,16 @@ class AddressServiceTest {
     addressService.addAddress(10L, request(true));
 
     assertThat(existingDefault.isDefault()).isFalse();
+  }
+
+  @Test
+  void addAddress_배송지가_이미_5개이면_예외가_발생한다() {
+    given(memberRepository.findById(10L)).willReturn(Optional.of(member(10L)));
+    given(addressRepository.countByMemberId(10L)).willReturn(5L);
+
+    assertThatThrownBy(() -> addressService.addAddress(10L, request(false)))
+        .isInstanceOf(BusinessException.class)
+        .hasFieldOrPropertyWithValue("errorCode", ErrorCode.ADDRESS_LIMIT_EXCEEDED);
   }
 
   @Test
